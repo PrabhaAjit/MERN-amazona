@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:6.0
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - amazona-network
+
+  backend:
+    build: ./backend
+    ports:
+      - '5000:5000'
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongo:27017/amazona
+      - JWT_SECRET=somethingsecret
+      - PAYPAL_CLIENT_ID=sb
+    depends_on:
+      - mongo
+    networks:
+      - amazona-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+    networks:
+      - amazona-network
+
+volumes:
+  mongo-data:
+networks:
+  amazona-network:
+    driver: bridge
